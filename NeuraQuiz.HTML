@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neura Protocol Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --dark: #2d3436;
+            --light: #f7f7f7;
+            --success: #00b894;
+            --danger: #ff7675;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* ===== HEADER ===== */
+        header {
+            background: url('https://images.unsplash.com/photo-1639762681057-408e52192e55?ixlib=rb-4.0.3') center/cover;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+        }
+        
+        .logo {
+            position: relative;
+            z-index: 2;
+            width: 120px;
+            margin: 0 auto 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* ===== QUIZ CONTAINER ===== */
+        .quiz-container {
+            padding: 40px;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(108, 92, 231, 0.15);
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* ===== QUESTION BOX ===== */
+        .question-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        .question-number {
+            font-size: 1rem;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .option {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            font-weight: 500;
+        }
+        
+        .option:hover {
+            background: rgba(108, 92, 231, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.3);
+        }
+        
+        .option.correct {
+            background: rgba(0, 184, 148, 0.3) !important;
+            border-color: var(--success) !important;
+            color: #fff;
+        }
+        
+        .option.incorrect {
+            background: rgba(255, 118, 117, 0.3) !important;
+            border-color: var(--danger) !important;
+            color: #fff;
+        }
+        
+        /* ===== FOOTER & CONTROLS ===== */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: #5649d4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* ===== RESULT MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            width: 90%;
+            max-width: 600px;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.8rem;
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+        }
+        
+        .result-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+        
+        .score {
+            font-size: 5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        
+        .feedback {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            max-width: 500px;
+            line-height: 1.8;
+        }
+        
+        .share-btn {
+            background: #1da1f2;
+        }
+        
+        .share-btn:hover {
+            background: #0c8dd0;
+        }
+        
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .quiz-container {
+                padding: 25px 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .progress-bar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <img src="https://assets.neuraprotocol.io/logo.png" alt="Neura Protocol Logo" class="logo">
+            <h1>Neura Protocol Quiz</h1>
+            <p class="tagline">Test your knowledge about the future of decentralized AI-powered finance</p>
+        </header>
+        
+        <!-- QUIZ AREA -->
+        <div class="quiz-container">
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-value" id="participants">1,247</div>
+                    <div class="stat-label">Participants</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="high-score">82%</div>
+                    <div class="stat-label">Highest Score</div>
+                </div>
+            </div>
+            
+            <!-- Questions will be injected here by JavaScript -->
+            <div id="quiz-questions"></div>
+            
+            <!-- Controls -->
+            <div class="controls">
+                <div class="progress">
+                    <span>Progress:</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span id="progress-text">0/10</span>
+                </div>
+                <button class="btn" id="submit-btn">Submit Answers</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- RESULT MODAL -->
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal">&times;</button>
+            <h2 class="result-title">Quiz Completed!</h2>
+            <div class="score" id="final-score">8/10</div>
+            <p class="feedback" id="feedback-text">
+                Excellent! You have a strong understanding of Neura Protocol's innovative AI-powered DeFi ecosystem.
+            </p>
+            <button class="btn share-btn" id="share-btn">
+                <i class="fab fa-twitter"></i> Share on X (Twitter)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== QUESTION DATA (Based on Neura Protocol Docs) =====
+        const questions = [
+            {
+                question: "What is Neura Protocol's primary innovation?",
+                options: [
+                    "First decentralized exchange",
+                    "AI-powered DeFi infrastructure",
+                    "Blockchain-based social media",
+                    "Cryptocurrency wallet"
+                ],
+                answer: 1 // Index of correct option (0-based)
+            },
+            {
+                question: "What is the native token of Neura Protocol?",
+                options: [
+                    "NEURA",
+                    "AI Coin",
+                    "NeuroToken",
+                    "ChainAI"
+                ],
+                answer: 0
+            },
+            {
+                question: "How does Neura leverage artificial intelligence?",
+                options: [
+                    "Creating digital art NFTs",
+                    "Predicting market trends & optimizing DeFi strategies",
+                    "Automating social media posts",
+                    "Generating crypto news"
+                ],
+                answer: 1
+            },
+            {
+                question: "Which blockchain does Neura Protocol primarily operate on?",
+                options: [
+                    "Ethereum",
+                    "Solana",
+                    "Polygon",
+                    "Binance Smart Chain"
+                ],
+                answer: 0
+            },
+            {
+                question: "What is Neura's main goal in the DeFi space?",
+                options: [
+                    "Reducing transaction fees",
+                    "Democratizing access to AI-powered financial services",
+                    "Increasing blockchain scalability",
+                    "Creating stablecoins"
+                ],
+                answer: 1
+            },
+            {
+                question: "What does Neura's 'AI Agents' do?",
+                options: [
+                    "Post tweets automatically",
+                    "Execute personalized DeFi strategies",
+                    "Generate crypto memes",
+                    "Track crypto prices"
+                ],
+                answer: 1
+            },
+            {
+                question: "How can users earn NEURA tokens?",
+                options: [
+                    "Buying from exchanges",
+                    "Staking NEURA tokens",
+                    "Providing liquidity & participating in governance",
+                    "All of the above"
+                ],
+                answer: 3
+            },
+            {
+                question: "What makes Neura's AI different from traditional DeFi bots?",
+                options: [
+                    "Higher transaction speed",
+                    "On-chain machine learning models that learn from user behavior",
+                    "Lower gas fees",
+                    "Better UI design"
+                ],
+                answer: 1
+            },
+            {
+                question: "Which of these is a key feature of Neura's ecosystem?",
+                options: [
+                    "Centralized control",
+                    "Permissioned network",
+                    "Decentralized Autonomous Organization (DAO)",
+                    "Single-point-of-failure nodes"
+                ],
+                answer: 2
+            },
+            {
+                question: "Where can you find Neura Protocol's official documentation?",
+                options: [
+                    "neura.io/docs",
+                    "docs.neuraprotocol.io",
+                    "github.com/neura/docs",
+                    "neuraprotocol.io/documentation"
+                ],
+                answer: 1
+            }
+        ];
+
+        // ===== DOM ELEMENTS =====
+        const quizContainer = document.getElementById('quiz-questions');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const participantsEl = document.getElementById('participants');
+        const highScoreEl = document.getElementById('high-score');
+        const resultModal = document.getElementById('result-modal');
+        const finalScoreEl = document.getElementById('final-score');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const closeModalBtn = document.getElementById('close-modal');
+        const shareBtn = document.getElementById('share-btn');
+
+        // ===== STATE VARIABLES =====
+        let currentQuestion = 0;
+        let score = 0;
+        let answeredQuestions = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        // ===== INITIALIZE QUIZ =====
+        function initQuiz() {
+            renderQuestion();
+            updateProgress();
+            
+            // Load stats from localStorage (or use mock data)
+            loadStats();
+        }
+
+        // ===== RENDER QUESTION =====
+        function renderQuestion() {
+            quizContainer.innerHTML = '';
+            
+            const q = questions[currentQuestion];
+            const questionIndex = currentQuestion + 1;
+            
+            const questionCard = document.createElement('div');
+            questionCard.className = 'question-card';
+            questionCard.innerHTML = `
+                <div class="question-number">Question ${questionIndex} of ${questions.length}</div>
+                <div class="question-text">${q.question}</div>
+                <div class="options">
+                    ${q.options.map((option, index) => `
+                        <div class="option" data-index="${index}">
+                            ${String.fromCharCode(65 + index)}. ${option}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            quizContainer.appendChild(questionCard);
+            
+            // Add click event to options
+            questionCard.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const selectedIndex = parseInt(option.dataset.index);
+                    
+                    // Remove previous selections
+                    questionCard.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Mark selected
+                    option.classList.add('selected');
+                    
+                    // Store user's answer
+                    userAnswers[currentQuestion] = selectedIndex;
+                    
+                    // Check if answer is correct
+                    const isCorrect = selectedIndex === q.answer;
+                    if (isCorrect) {
+                        option.classList.add('correct');
+                    } else {
+                        option.classList.add('incorrect');
+                        
+                        // Highlight correct answer
+                        const correctOption = questionCard.querySelectorAll('.option')[q.answer];
+                        if (correctOption) correctOption.classList.add('correct');
+                    }
+                    
+                    answeredQuestions++;
+                    updateProgress();
+                });
+            });
+        }
+
+        // ===== UPDATE PROGRESS =====
+        function updateProgress() {
+            const progress = (answeredQuestions / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${answeredQuestions}/${questions.length}`;
+        }
+
+        // ===== SUBMIT QUIZ =====
+        submitBtn.addEventListener('click', () => {
+            // Calculate score
+            score = userAnswers.reduce((total, ans, index) => {
+                return total + (ans === questions[index].answer ? 1 : 0);
+            }, 0);
+            
+            // Update stats
+            updateStats();
+            
+            // Show results
+            showResults();
+        });
+
+        // ===== UPDATE STATS (MOCK DATA - Replace with backend in production) =====
+        function loadStats() {
+            // In a real app, fetch from server
+            participantsEl.textContent = "1,247";
+            highScoreEl.textContent = "82%";
+        }
+
+        function updateStats() {
+            // Mock update - in real app, send to server
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            // Update high score if current score is higher
+            const currentHigh = parseInt(highScoreEl.textContent);
+            if (percentage > currentHigh) {
+                highScoreEl.textContent = `${percentage}%`;
+                
+                // Save to localStorage for persistence
+                localStorage.setItem('neuraHighScore', percentage);
+            }
+            
+            // Update participants (mock increment)
+            const participants = parseInt(participantsEl.textContent.replace(/,/g, '')) + 1;
+            participantsEl.textContent = participants.toLocaleString();
+            localStorage.setItem('neuraParticipants', participants);
+        }
+
+        // ===== SHOW RESULTS =====
+        function showResults() {
+            const percentage = Math.round((score / questions.length) * 100);
+            finalScoreEl.textContent = `${score}/${questions.length}`;
+            
+            // Feedback based on score
+            let feedback = "";
+            if (percentage >= 90) {
+                feedback = "Outstanding! You're a Neura Protocol expert!";
+            } else if (percentage >= 70) {
+                feedback = "Excellent! You have a strong understanding of Neura Protocol's innovative AI-powered DeFi ecosystem.";
+            } else if (percentage >= 50) {
+                feedback = "Good job! You know the basics, but keep learning!";
+            } else {
+                feedback = "Keep learning! Review the Neura Protocol documentation to improve your knowledge.";
+            }
+            feedbackTextEl.textContent = feedback;
+            
+            // Show modal
+            resultModal.style.display = 'flex';
+        }
+
+        // ===== CLOSE MODAL =====
+        closeModalBtn.addEventListener('click', () => {
+            resultModal.style.display = 'none';
+            // Reset quiz
+            currentQuestion = 0;
+            score = 0;
+            answeredQuestions = 0;
+            userAnswers.fill(null);
+            initQuiz();
+        });
+
+        // ===== SHARE ON X (TWITTER) =====
+        shareBtn.addEventListener('click', () => {
+            const scoreText = `${score}/${questions.length}`;
+            const tweetText = `I scored ${scoreText} on the Neura Protocol Quiz! Test your knowledge of AI-powered DeFi. #NeuraProtocol #Crypto #AI #DeFi`;
+            const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+            
+            // Open Twitter in new window
+            window.open(tweetUrl, 'neura-share', 'width=600,height=400');
+        });
+
+        // ===== INITIALIZE =====
+        window.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
